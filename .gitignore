@@ -1,0 +1,8 @@
+# Secrets
+.env
+
+# Certificats Let's Encrypt (contient la clé privée)
+certbot/
+
+# Python
+__pycache__/
