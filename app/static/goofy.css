@@ -1,0 +1,348 @@
+/* SafeDrop - MODE 2003 \o/
+   Activé quand <html data-theme="goofy">. Chaque règle commence par html[data-theme="goofy"]
+   pour passer devant les règles du mode futur. */
+
+@font-face { font-family: "Comic Neue"; font-weight: 400; font-display: swap; src: url("fonts/comic-neue-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Comic Neue"; font-weight: 700; font-display: swap; src: url("fonts/comic-neue-latin-700-normal.woff2") format("woff2"); }
+
+html[data-theme="goofy"] {
+  --comic: "Comic Sans MS", "Comic Sans", "Comic Neue", "Chalkboard SE", cursive;
+  --windows: Tahoma, Verdana, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+
+/* ---------- Fond étoilé et texte ---------- */
+
+html[data-theme="goofy"] body {
+  font-family: var(--comic);
+  color: #000080;
+  background-color: #ccffff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cpolygon fill='%23ff66ff' points='10,2 12.4,8.2 19,8.2 13.8,12.2 15.8,18.6 10,14.8 4.2,18.6 6.2,12.2 1,8.2 7.6,8.2'/%3E%3Cpolygon fill='%23ffcc00' points='44,34 45.6,38.2 50,38.2 46.5,40.9 47.8,45.2 44,42.6 40.2,45.2 41.5,40.9 38,38.2 42.4,38.2'/%3E%3C/svg%3E");
+}
+
+/* ---------- Bandeau défilant ---------- */
+
+html[data-theme="goofy"] .defilant {
+  display: block;
+  overflow: hidden;
+  padding: 0.35rem 0;
+  background: #000;
+  border-bottom: 3px ridge #ff00ff;
+  color: #ffff00;
+  font: 700 1rem var(--comic);
+  white-space: nowrap;
+}
+html[data-theme="goofy"] .defilant span {
+  display: inline-block;
+  padding-left: 100%;
+  animation: defiler 22s linear infinite;
+}
+@keyframes defiler {
+  to { transform: translateX(-100%); }
+}
+
+/* ---------- En-tête ---------- */
+
+html[data-theme="goofy"] .marque {
+  font-family: var(--comic);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #ff00ff;
+  text-shadow: 2px 2px 0 #00ffff;
+}
+html[data-theme="goofy"] .marque-anneau {
+  animation: tourner 1.5s linear infinite;
+}
+@keyframes tourner {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- Titre WordArt ---------- */
+
+html[data-theme="goofy"] h1 {
+  font-family: Impact, "Arial Black", "Comic Neue", sans-serif;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+  color: transparent;
+  background: linear-gradient(180deg, #ff0000 0%, #ff9900 22%, #ffff00 40%, #00cc00 58%, #0066ff 78%, #9900ff 100%);
+  -webkit-background-clip: text;
+          background-clip: text;
+  filter: drop-shadow(4px 4px 0 #000080);
+  transform: rotate(-4deg) skewX(-6deg);
+  transform-origin: left center;
+}
+
+html[data-theme="goofy"] .depot-texte p {
+  color: #000;
+  font-size: 1.125rem;
+}
+html[data-theme="goofy"] .depot-texte p:not(.limite) {
+  padding: 0.5rem 0.75rem;
+  border: 2px dashed #ff00ff;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+html[data-theme="goofy"] .depot-texte .limite {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  background: #ffff00;
+  border: 2px dashed #ff0000;
+  color: #ff0000;
+  font-weight: 700;
+  animation: clignoter 1s steps(2, start) infinite;
+}
+html[data-theme="goofy"] .depot-texte .limite::before { content: "⚠️ "; }
+html[data-theme="goofy"] .depot-texte .limite::after { content: " !!!"; }
+@keyframes clignoter {
+  to { visibility: hidden; }
+}
+
+/* ---------- Le sas devient une fenêtre Windows ---------- */
+
+html[data-theme="goofy"] .sas {
+  width: clamp(18rem, 32vw, 23rem);
+  aspect-ratio: auto;
+  min-height: 15rem;
+  padding: 2.25rem 0 3rem;
+  border: 3px outset #dfdfdf;
+  border-radius: 0;
+  background: #c0c0c0;
+  box-shadow: 6px 6px 0 #000080;
+  color: #000;
+  transform: rotate(1.5deg);
+}
+
+/* Barre de titre */
+html[data-theme="goofy"] .sas::before {
+  content: "deposer_un_fichier.exe";
+  inset: 0 0 auto 0;
+  height: 1.6rem;
+  padding: 0 2rem 0 0.5rem;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(90deg, #000080, #1084d0);
+  color: #fff;
+  font: 700 0.8125rem/1.6rem var(--windows);
+  text-align: left;
+}
+
+/* Barre de progression en blocs */
+html[data-theme="goofy"] .sas::after {
+  inset: auto 0.75rem 0.75rem 0.75rem;
+  height: 1.25rem;
+  border: 2px inset #dfdfdf;
+  border-radius: 0;
+  background-color: #fff;
+  background-image: repeating-linear-gradient(90deg, #000080 0 0.6rem, transparent 0.6rem 0.8rem);
+  background-size: calc(var(--p) * 100%) 100%;
+  background-repeat: no-repeat;
+}
+
+/* Le bouton « fermer » de la fenêtre */
+html[data-theme="goofy"] .sas .sas-anneau {
+  inset: 0.2rem 0.25rem auto auto;
+  width: 1.2rem;
+  height: 1.2rem;
+  padding: 0;
+  border: 2px outset #dfdfdf;
+  border-radius: 0;
+  background: #c0c0c0;
+  -webkit-mask: none;
+          mask: none;
+  animation: none;
+}
+html[data-theme="goofy"] .sas .sas-anneau::before {
+  content: "×";
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font: 700 0.85rem/1 var(--windows);
+  color: #000;
+}
+
+html[data-theme="goofy"] .sas .sas-icone { display: none; }
+html[data-theme="goofy"] .sas-coeur::before {
+  content: "📂";
+  font-size: 3rem;
+  line-height: 1.2;
+}
+html[data-theme="goofy"] .sas .sas-titre {
+  font-family: var(--comic);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+html[data-theme="goofy"] .sas .sas-detail { color: #333; }
+
+html[data-theme="goofy"] .sas.survol {
+  background: #ffff99;
+  box-shadow: 10px 10px 0 #ff00ff;
+  transform: rotate(-2deg) scale(1.05);
+}
+html[data-theme="goofy"] .sas.survol .sas-coeur::before { content: "🤩"; }
+
+html[data-theme="goofy"] .sas.fait::before {
+  content: "TELECHARGEMENT_TERMINE.exe";
+  background: linear-gradient(90deg, #006600, #33cc33);
+}
+html[data-theme="goofy"] .sas.fait { --p: 1; }
+html[data-theme="goofy"] .sas.fait .sas-coeur::before { content: "🎉"; }
+
+html[data-theme="goofy"] .sas.erreur::before {
+  content: "ERREUR_FATALE.exe";
+  background: linear-gradient(90deg, #990000, #ff3333);
+}
+html[data-theme="goofy"] .sas.erreur .sas-coeur::before { content: "💀"; }
+
+html[data-theme="goofy"] .sas:has(input:focus-visible) {
+  outline: 2px dotted #000;
+  outline-offset: 6px;
+}
+
+/* ---------- Boutons façon Windows 98 ---------- */
+
+html[data-theme="goofy"] .bouton {
+  border: 2px outset #dfdfdf;
+  border-radius: 0;
+  background: #c0c0c0;
+  color: #000;
+  font: 400 0.875rem/1.2 var(--windows);
+}
+html[data-theme="goofy"] .bouton:hover { background: #d4d0c8; }
+html[data-theme="goofy"] .bouton:active { border-style: inset; }
+html[data-theme="goofy"] .bouton.copie { background: #ccffcc; color: #006600; }
+html[data-theme="goofy"] .bouton:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: -5px;
+}
+
+/* Le bouton Valider qui s'enfuit */
+html[data-theme="goofy"] .valider {
+  padding: 0.6rem 1.75rem;
+  background: #00ff00;
+  font: 700 1.1rem var(--comic);
+  transition: left 0.15s ease-out, top 0.15s ease-out;
+}
+html[data-theme="goofy"] .valider:hover { background: #66ff66; }
+.valider.en-fuite {
+  position: fixed;
+  z-index: 50;
+  margin: 0;
+}
+
+html[data-theme="goofy"] .message {
+  color: #008000;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+html[data-theme="goofy"] .message.erreur { color: #ff0000; }
+
+/* ---------- La liste ---------- */
+
+html[data-theme="goofy"] h2 {
+  font-family: var(--comic);
+  font-weight: 700;
+  font-size: 1.6rem;
+  color: #ff00ff;
+  text-shadow: 2px 2px 0 #00ffff;
+}
+html[data-theme="goofy"] h2::before { content: "📁 "; }
+
+html[data-theme="goofy"] .compte {
+  border: 2px solid #000;
+  border-radius: 0;
+  background: #ffff00;
+  color: #ff0000;
+  font: 700 0.9rem var(--comic);
+}
+
+html[data-theme="goofy"] .liste {
+  border: 4px ridge #ff00ff;
+  background: #fff;
+}
+html[data-theme="goofy"] .ligne { border-bottom: 2px dotted #000080; }
+html[data-theme="goofy"] .ligne:nth-child(odd) { background: #ffffcc; }
+html[data-theme="goofy"] .ligne:nth-child(even) { background: #ccffcc; }
+html[data-theme="goofy"] .ligne.nouveau { animation: arc-en-ciel 1.5s linear 2; }
+@keyframes arc-en-ciel {
+  0% { background: #ff9999; }
+  33% { background: #99ff99; }
+  66% { background: #9999ff; }
+  100% { background: #ffff99; }
+}
+
+html[data-theme="goofy"] .ext {
+  border: 2px outset #ffff99;
+  border-radius: 0;
+  background: #ffff00;
+  color: #ff00ff;
+  font: 700 0.8rem var(--comic);
+}
+html[data-theme="goofy"] .nom { color: #000080; font-weight: 700; }
+html[data-theme="goofy"] .meta { color: #333; }
+
+html[data-theme="goofy"] .vide {
+  border: 4px ridge #ff00ff;
+  background: #fff;
+  color: #000;
+  padding: 1.5rem;
+}
+
+/* ---------- Pied de page ---------- */
+
+html[data-theme="goofy"] .pied {
+  display: block;
+  max-width: 40rem;
+  margin: 0 auto 3rem;
+  padding: 0 1.5rem;
+  color: #000080;
+  font-size: 0.875rem;
+  text-align: center;
+}
+html[data-theme="goofy"] .pied p { margin: 0.4rem 0; }
+
+html[data-theme="goofy"] .chantier {
+  padding: 0.5rem;
+  border: 2px solid #000;
+  background: repeating-linear-gradient(45deg, #ffcc00 0 14px, #000 14px 28px);
+  color: #fff;
+  font-weight: 700;
+  font-size: 1rem;
+  text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+}
+
+html[data-theme="goofy"] .compteur {
+  padding: 0.1rem 0.4rem;
+  background: #000;
+  color: #00ff00;
+  font-family: "Courier New", monospace;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+}
+
+/* ---------- Étincelles qui suivent la souris ---------- */
+
+.etincelle {
+  position: absolute;
+  z-index: 100;
+  pointer-events: none;
+  font-size: 1rem;
+  animation: etinceler 0.8s ease-out forwards;
+}
+@keyframes etinceler {
+  to { transform: translateY(24px) scale(0.3) rotate(180deg); opacity: 0; }
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 52rem) {
+  html[data-theme="goofy"] .sas {
+    width: min(86vw, 22rem);
+    transform: none;
+  }
+}
+
+/* Mouvements réduits : on coupe le défilement, le clignotement et les rotations */
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="goofy"] .defilant span { padding-left: 0; }
+}
