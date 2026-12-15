@@ -1,0 +1,384 @@
+/* SafeDrop - feuille de style
+   Palette : abysse (fond), nuit (surfaces), lune (texte), brume (texte secondaire),
+   glace et iris (le sas irisé), menthe (succès), corail (erreur). */
+
+:root {
+  --abysse: #0d1230;
+  --nuit: #161c45;
+  --lune: #e8ecff;
+  --brume: #8d95c4;
+  --glace: #7ce3ff;
+  --iris: #b49cff;
+  --rose: #ff9cdb;
+  --menthe: #6ef0c2;
+  --corail: #ff7a8a;
+  --filet: rgba(232, 236, 255, 0.1);
+
+  --titre: "Unbounded", "Segoe UI", system-ui, sans-serif;
+  --texte: "Sora", "Segoe UI", system-ui, sans-serif;
+}
+
+/* Polices hébergées avec l'application (licence SIL OFL, voir static/fonts) */
+@font-face { font-family: "Sora"; font-weight: 400; font-display: swap; src: url("fonts/sora-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Sora"; font-weight: 500; font-display: swap; src: url("fonts/sora-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Sora"; font-weight: 600; font-display: swap; src: url("fonts/sora-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Unbounded"; font-weight: 500; font-display: swap; src: url("fonts/unbounded-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Unbounded"; font-weight: 600; font-display: swap; src: url("fonts/unbounded-latin-600-normal.woff2") format("woff2"); }
+
+@property --angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { color-scheme: dark; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--texte);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--lune);
+  background:
+    radial-gradient(60rem 40rem at 78% 18%, rgba(180, 156, 255, 0.13), transparent 70%),
+    radial-gradient(40rem 30rem at 10% 90%, rgba(124, 227, 255, 0.07), transparent 70%),
+    var(--abysse);
+}
+
+.masque {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- En-tête ---------- */
+
+.tete {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 0;
+}
+
+.marque {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--titre);
+  font-weight: 600;
+  font-size: 1.05rem;
+  color: var(--lune);
+  text-decoration: none;
+}
+
+.marque-anneau {
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  background: conic-gradient(var(--glace), var(--iris), var(--rose), var(--glace));
+  -webkit-mask: radial-gradient(circle, transparent 52%, #000 54%);
+          mask: radial-gradient(circle, transparent 52%, #000 54%);
+}
+
+/* ---------- Mise en page ---------- */
+
+.page {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 0 1.5rem 6rem;
+}
+
+.depot {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  gap: 4rem;
+  padding: 4.5rem 0 3rem;
+}
+
+h1 {
+  margin: 0 0 1.25rem;
+  font-family: var(--titre);
+  font-weight: 600;
+  font-size: clamp(2.5rem, 5.4vw, 4.25rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+
+.depot-texte p {
+  max-width: 34ch;
+  margin: 0 0 0.75rem;
+  font-size: 1.0625rem;
+  color: var(--brume);
+}
+
+.depot-texte .limite {
+  font-size: 0.875rem;
+}
+
+.depot-form {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+}
+
+/* ---------- Le sas ---------- */
+
+.sas {
+  --p: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(15rem, 32vw, 21rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  cursor: pointer;
+  background: radial-gradient(circle at 50% 40%, #1d2560 0%, #121842 62%, #0f143a 100%);
+  box-shadow: 0 0 5rem rgba(124, 227, 255, 0.12), inset 0 0 3rem rgba(13, 18, 48, 0.9);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;
+}
+
+/* Cercles intérieurs : l'iris du sas */
+.sas::before,
+.sas::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(232, 236, 255, 0.08);
+  transition: inset 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.35s;
+}
+.sas::before { inset: 14%; }
+.sas::after  { inset: 28%; border-style: dashed; }
+
+/* L'anneau irisé : il devient la barre de progression pendant l'envoi */
+.sas-anneau {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  padding: 3px;
+  background: conic-gradient(from var(--angle), var(--glace), var(--iris), var(--rose), var(--glace));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+.sas-coeur {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 0 2.5rem;
+  text-align: center;
+}
+
+.sas-icone {
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-bottom: 0.4rem;
+  color: var(--glace);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sas-titre {
+  font-family: var(--titre);
+  font-weight: 500;
+  font-size: 1rem;
+}
+
+.sas-detail {
+  font-size: 0.875rem;
+  color: var(--brume);
+}
+
+.sas:hover .sas-icone { transform: translateY(3px); }
+
+.sas:has(input:focus-visible) {
+  outline: 2px solid var(--glace);
+  outline-offset: 8px;
+}
+
+/* Un fichier survole le sas : l'iris s'ouvre et l'anneau tourne */
+.sas.survol {
+  transform: scale(1.04);
+  box-shadow: 0 0 7rem rgba(180, 156, 255, 0.28), inset 0 0 3rem rgba(13, 18, 48, 0.9);
+}
+.sas.survol::before { inset: 6%; border-color: rgba(124, 227, 255, 0.35); }
+.sas.survol::after  { inset: 14%; border-color: rgba(180, 156, 255, 0.3); }
+.sas.survol .sas-anneau { animation: rotation 2.4s linear infinite; }
+.sas.survol .sas-icone { transform: translateY(6px); }
+
+/* Envoi en cours : l'anneau se remplit */
+.sas.envoi { cursor: progress; }
+.sas.envoi .sas-anneau {
+  background: conic-gradient(var(--glace) calc(var(--p) * 1turn), rgba(232, 236, 255, 0.1) 0);
+}
+
+.sas.fait .sas-anneau { background: var(--menthe); }
+.sas.fait .sas-icone { color: var(--menthe); }
+
+.sas.erreur .sas-anneau { background: var(--corail); }
+.sas.erreur .sas-icone { color: var(--corail); }
+
+@keyframes rotation {
+  to { --angle: 360deg; }
+}
+
+.message {
+  min-height: 1.6em;
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--glace);
+  text-align: center;
+}
+.message.erreur { color: var(--corail); }
+
+/* ---------- La liste des fichiers ---------- */
+
+.coffre { margin-top: 2rem; }
+
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1.25rem;
+  font-family: var(--titre);
+  font-weight: 500;
+  font-size: 1.25rem;
+}
+
+.compte {
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--nuit);
+  font-family: var(--texte);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--brume);
+}
+
+.liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--filet);
+}
+
+.ligne {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1rem 0.75rem;
+  border-bottom: 1px solid var(--filet);
+}
+
+.ligne.nouveau { animation: arrivee 2.6s ease-out; }
+
+@keyframes arrivee {
+  0%, 30% { background: rgba(124, 227, 255, 0.12); }
+  100% { background: transparent; }
+}
+
+.ext {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(124, 227, 255, 0.25);
+  background: var(--nuit);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--glace);
+  text-transform: lowercase;
+}
+
+.nom {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.875rem;
+  color: var(--brume);
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--glace);
+  font: 500 0.875rem/1.2 var(--texte);
+  color: var(--abysse);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+.bouton:hover { background: #a8eeff; }
+
+.bouton-discret {
+  border-color: rgba(232, 236, 255, 0.18);
+  background: transparent;
+  color: var(--lune);
+}
+.bouton-discret:hover { background: rgba(232, 236, 255, 0.06); border-color: rgba(232, 236, 255, 0.3); }
+.bouton-discret.copie { border-color: var(--menthe); color: var(--menthe); }
+
+.bouton:focus-visible,
+.marque:focus-visible {
+  outline: 2px solid var(--glace);
+  outline-offset: 3px;
+}
+
+.vide {
+  margin: 0;
+  padding: 2rem 0;
+  border-top: 1px solid var(--filet);
+  color: var(--brume);
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 52rem) {
+  .depot {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    padding: 2.5rem 0 1rem;
+  }
+  .depot-form { justify-self: center; }
+  .sas { width: min(80vw, 20rem); }
+  .sas-coeur { padding: 0 1.75rem; }
+
+  .ligne {
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    gap: 0.4rem 1rem;
+  }
+  .ext { grid-row: span 2; }
+  .meta { grid-column: 2; }
+  .actions { grid-column: 1 / -1; margin-top: 0.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

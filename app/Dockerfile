@@ -10,8 +10,10 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# 2) Puis le code
+# 2) Puis le code et le front
 COPY app.py .
+COPY templates/ templates/
+COPY static/ static/
 
 # 3) Utilisateur sans droits root + dossier des fichiers envoyés
 RUN useradd --create-home appuser \
