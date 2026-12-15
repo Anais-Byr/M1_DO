@@ -4,7 +4,7 @@ import os
 import uuid
 
 import psycopg
-from flask import (Flask, abort, redirect, render_template_string, request,
+from flask import (Flask, abort, redirect, render_template, request,
                    send_from_directory, url_for)
 from werkzeug.utils import secure_filename
 
@@ -39,50 +39,38 @@ def init_db():
         """)
 
 
-PAGE = """
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="utf-8">
-  <title>SafeDrop</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 24px; }
-    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #ddd; }
-  </style>
-</head>
-<body>
-  <h1>SafeDrop</h1>
-  <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
-    <input type="file" name="fichier" required>
-    <button type="submit">Envoyer</button>
-  </form>
-
-  <table>
-    <tr><th>Fichier</th><th>Taille</th><th>Envoyé le</th><th></th></tr>
-    {% for f in fichiers %}
-    <tr>
-      <td>{{ f[1] }}</td>
-      <td>{{ (f[2] / 1024) | round(1) }} Ko</td>
-      <td>{{ f[3].strftime('%d/%m/%Y %H:%M') }}</td>
-      <td><a href="{{ url_for('download', fichier_id=f[0]) }}">Télécharger</a></td>
-    </tr>
-    {% else %}
-    <tr><td colspan="4">Aucun fichier pour l'instant.</td></tr>
-    {% endfor %}
-  </table>
-</body>
-</html>
-"""
+def taille_lisible(octets):
+    """1536 -> '1,5 Ko'."""
+    if octets < 1024:
+        return f"{octets} o"
+    if octets < 1024 * 1024:
+        return f"{octets / 1024:.1f} Ko".replace(".", ",")
+    return f"{octets / 1024 / 1024:.1f} Mo".replace(".", ",")
 
 
 @app.get("/")
 def index():
     with get_db() as conn:
-        fichiers = conn.execute(
-            "SELECT id, nom, taille, date_envoi FROM fichiers ORDER BY date_envoi DESC"
-        ).fetchall()
-    return render_template_string(PAGE, fichiers=fichiers)
+        # L'âge (en secondes) est calculé par PostgreSQL avec sa propre horloge :
+        # pas de souci de fuseau horaire entre la base, l'app et le navigateur.
+        rows = conn.execute("""
+            SELECT id, nom, taille, date_envoi,
+                   EXTRACT(EPOCH FROM (NOW()::timestamp - date_envoi))::int
+            FROM fichiers ORDER BY date_envoi DESC
+        """).fetchall()
+
+    fichiers = [
+        {
+            "id": id_,
+            "nom": nom,
+            "extension": (nom.rsplit(".", 1)[1][:4] if "." in nom else "?"),
+            "taille": taille_lisible(taille),
+            "date_txt": date.strftime("%d/%m/%Y %H:%M"),
+            "age": age,
+        }
+        for id_, nom, taille, date, age in rows
+    ]
+    return render_template("index.html", fichiers=fichiers)
 
 
 @app.post("/upload")
