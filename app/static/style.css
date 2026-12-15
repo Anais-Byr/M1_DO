@@ -59,7 +59,17 @@ body {
 
 /* ---------- En-tête ---------- */
 
+[hidden] { display: none !important; }
+
+/* Éléments propres au mode 2003 (voir goofy.css) */
+.defilant,
+.pied { display: none; }
+
 .tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   max-width: 68rem;
   margin: 0 auto;
   padding: 1.75rem 1.5rem 0;
