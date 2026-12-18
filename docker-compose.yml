@@ -1,3 +1,5 @@
+# SafeDrop - Partie 2 : Nginx + App Flask (avec comptes) + PostgreSQL (+ Certbot)
+
 services:
   nginx:
     image: nginx:alpine
@@ -22,6 +24,8 @@ services:
       DB_NAME: ${POSTGRES_DB}
       DB_USER: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
+      SECRET_KEY: ${SECRET_KEY}       # signe les cookies de session
+      COOKIE_SECURE: "true"           # cookie envoyé uniquement en HTTPS
     volumes:
       - uploads:/app/uploads
     networks:

@@ -1,92 +1,70 @@
-<!DOCTYPE html>
-<html lang="fr" data-theme="futur">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SafeDrop</title>
-  <script>
-    // Appliqué avant l'affichage pour éviter un flash du mauvais thème
-    try {
-      if (localStorage.getItem("safedrop-theme") === "goofy") {
-        document.documentElement.dataset.theme = "goofy";
-      }
-    } catch (e) {}
-  </script>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='goofy.css') }}">
-</head>
-<body>
-  <div class="defilant" aria-hidden="true">
-    <span>★ Bienvenue sur SafeDrop !!! ★ Le site de partage de fichiers le plus cool de tout l'Internet ★ Ajoutez-nous à vos favoris ★ N'oubliez pas de signer le livre d'or ★</span>
+{% extends "base.html" %}
+
+{% block contenu %}
+<section class="depot">
+  <div class="depot-texte">
+    <h1>Un fichier,<br>un lien.</h1>
+    <p>Glissez un fichier dans le sas, ou cliquez dessus pour le choisir. Il rejoint votre espace, et son lien de partage est prêt à être envoyé.</p>
+    <p class="limite">10 Mo maximum par fichier.</p>
   </div>
 
-  <header class="tete">
-    <a class="marque" href="{{ url_for('index') }}">
-      <span class="marque-anneau" aria-hidden="true"></span>
-      SafeDrop
-    </a>
-    <button class="bouton bouton-discret bascule" id="bascule" type="button" aria-pressed="false">Mode 2003</button>
-  </header>
+  <form id="form-depot" class="depot-form" action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
+    <label class="sas" id="sas">
+      <input type="file" name="fichier" id="fichier" class="masque" required>
+      <span class="sas-anneau" aria-hidden="true"></span>
+      <span class="sas-coeur">
+        <svg class="sas-icone" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3v11m0 0-4.5-4.5M12 14l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="sas-titre" id="sas-titre">Déposer un fichier</span>
+        <span class="sas-detail" id="sas-detail">ou cliquer pour parcourir</span>
+      </span>
+    </label>
+    <button class="bouton valider" id="valider" type="button" hidden>Valider</button>
+    <noscript><button class="bouton" type="submit">Envoyer</button></noscript>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    <p class="message {{ 'erreur' if messages and messages[0][0] == 'erreur' }}" id="message" role="status" aria-live="polite">
+      {%- for categorie, texte in messages %}{{ texte }} {% endfor -%}
+    </p>
+    {% endwith %}
+  </form>
+</section>
 
-  <main class="page">
-    <section class="depot">
-      <div class="depot-texte">
-        <h1>Un fichier,<br>un lien.</h1>
-        <p>Glissez un fichier dans le sas, ou cliquez dessus pour le choisir. Il rejoint aussitôt la liste, prêt à être partagé.</p>
-        <p class="limite">10 Mo maximum par fichier.</p>
-      </div>
+<section class="coffre" aria-labelledby="titre-coffre">
+  <div class="coffre-tete">
+    <h2 id="titre-coffre">Mes fichiers <span class="compte">{{ fichiers|length }}</span></h2>
+    {% if fichiers %}
+    <form action="{{ url_for('supprimer_tout') }}" method="post" id="form-supprimer">
+      <button class="bouton bouton-danger" type="submit">Supprimer tous mes fichiers</button>
+    </form>
+    {% endif %}
+  </div>
 
-      <form id="form-depot" class="depot-form" action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
-        <label class="sas" id="sas">
-          <input type="file" name="fichier" id="fichier" class="masque" required>
-          <span class="sas-anneau" aria-hidden="true"></span>
-          <span class="sas-coeur">
-            <svg class="sas-icone" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 3v11m0 0-4.5-4.5M12 14l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <span class="sas-titre" id="sas-titre">Déposer un fichier</span>
-            <span class="sas-detail" id="sas-detail">ou cliquer pour parcourir</span>
-          </span>
-        </label>
-        <button class="bouton valider" id="valider" type="button" hidden>Valider</button>
-        <noscript><button class="bouton" type="submit">Envoyer</button></noscript>
-        <p class="message" id="message" role="status" aria-live="polite"></p>
-      </form>
-    </section>
+  {% if fichiers %}
+  <ul class="liste" id="liste">
+    {% for f in fichiers %}
+    <li class="ligne">
+      <span class="ext" aria-hidden="true">{{ f.extension }}</span>
+      <span class="nom" title="{{ f.nom }}">{{ f.nom }}</span>
+      <span class="meta">
+        <span>{{ f.taille }}</span>
+        <time data-age="{{ f.age }}" title="{{ f.date_txt }}">{{ f.date_txt }}</time>
+      </span>
+      <span class="actions">
+        <a class="bouton" href="{{ url_for('download', fichier_id=f.id) }}">Télécharger</a>
+        {% if f.jeton %}
+        <button class="bouton bouton-discret" type="button" data-chemin="{{ url_for('partage', jeton=f.jeton) }}">Copier le lien de partage</button>
+        {% endif %}
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="vide">Aucun fichier pour l'instant. Le premier que vous déposez apparaîtra ici.</p>
+  {% endif %}
+</section>
+{% endblock %}
 
-    <section class="coffre" aria-labelledby="titre-coffre">
-      <h2 id="titre-coffre">Fichiers partagés <span class="compte">{{ fichiers|length }}</span></h2>
-
-      {% if fichiers %}
-      <ul class="liste" id="liste">
-        {% for f in fichiers %}
-        <li class="ligne">
-          <span class="ext" aria-hidden="true">{{ f.extension }}</span>
-          <span class="nom" title="{{ f.nom }}">{{ f.nom }}</span>
-          <span class="meta">
-            <span>{{ f.taille }}</span>
-            <time data-age="{{ f.age }}" title="{{ f.date_txt }}">{{ f.date_txt }}</time>
-          </span>
-          <span class="actions">
-            <a class="bouton" href="{{ url_for('download', fichier_id=f.id) }}">Télécharger</a>
-            <button class="bouton bouton-discret" type="button" data-chemin="{{ url_for('download', fichier_id=f.id) }}">Copier le lien</button>
-          </span>
-        </li>
-        {% endfor %}
-      </ul>
-      {% else %}
-      <p class="vide">Aucun fichier pour l'instant. Le premier que vous déposez apparaîtra ici.</p>
-      {% endif %}
-    </section>
-  </main>
-
-  <footer class="pied">
-    <p class="chantier">🚧 Site en construction 🚧</p>
-    <p>Vous êtes le visiteur n° <span class="compteur" id="compteur">001337</span></p>
-    <p>Meilleur affichage en 800×600 avec Internet Explorer 6.</p>
-    <p>© 2003 SafeDrop. Tous droits réservés. Webmaster : moi lol.</p>
-  </footer>
-
-  <script src="{{ url_for('static', filename='app.js') }}"></script>
-</body>
-</html>
+{% block scripts %}
+<script src="{{ url_for('static', filename='depot.js') }}"></script>
+{% endblock %}

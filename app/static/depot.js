@@ -1,9 +1,9 @@
-// SafeDrop - envoi par glisser-déposer avec progression, dates relatives, copie des liens,
-// et le mode 2003 (thème goofy, bouton Valider qui s'enfuit, étincelles).
+// SafeDrop - page d'accueil : envoi par glisser-déposer avec progression, bouton Valider
+// qui s'enfuit en mode 2003, dates relatives, copie des liens de partage, suppression.
+// Utilise estGoofy() défini dans theme.js (chargé avant ce fichier).
 
 const TAILLE_MAX = 10 * 1024 * 1024; // 10 Mo, comme Nginx et Flask
 
-const racine = document.documentElement;
 const form = document.getElementById("form-depot");
 const sas = document.getElementById("sas");
 const input = document.getElementById("fichier");
@@ -11,20 +11,9 @@ const titre = document.getElementById("sas-titre");
 const detail = document.getElementById("sas-detail");
 const message = document.getElementById("message");
 const valider = document.getElementById("valider");
-const bascule = document.getElementById("bascule");
 
 const TEXTE_TITRE = titre.textContent;
 const TEXTE_DETAIL = detail.textContent;
-const mouvementsReduits = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-const estGoofy = () => racine.dataset.theme === "goofy";
-
-function memoriser(cle, valeur) {
-  try { localStorage.setItem(cle, valeur); } catch (e) { /* stockage indisponible : tant pis */ }
-}
-function lire(cle) {
-  try { return localStorage.getItem(cle); } catch (e) { return null; }
-}
 
 /* ================= Envoi des fichiers ================= */
 
@@ -214,52 +203,17 @@ valider.addEventListener("click", () => {
   }
 });
 
-/* ================= Bascule futur / 2003 ================= */
+/* ================= Changement de thème ================= */
 
-function appliquerTheme(theme) {
-  racine.dataset.theme = theme;
-  const goofy = theme === "goofy";
-  bascule.textContent = goofy ? "Retour vers le futur" : "Mode 2003";
-  bascule.setAttribute("aria-pressed", String(goofy));
-  memoriser("safedrop-theme", theme);
-
-  // Un fichier en attente de validation ? En mode futur, on l'envoie directement.
-  if (!goofy && fichierEnAttente) {
+// Un fichier attend sa validation et on repasse en mode futur ? On l'envoie directement.
+document.addEventListener("safedrop:theme", (e) => {
+  if (e.detail.theme !== "goofy" && fichierEnAttente) {
     const fichier = fichierEnAttente;
     cacherValider();
     afficher("");
     televerser(fichier);
   }
-}
-
-bascule.addEventListener("click", () => appliquerTheme(estGoofy() ? "futur" : "goofy"));
-appliquerTheme(estGoofy() ? "goofy" : "futur");
-
-/* ================= Les petits plus du mode 2003 ================= */
-
-// Étincelles qui suivent la souris
-let derniereEtincelle = 0;
-document.addEventListener("pointermove", (e) => {
-  if (!estGoofy() || mouvementsReduits || e.pointerType !== "mouse") return;
-  const maintenant = performance.now();
-  if (maintenant - derniereEtincelle < 45) return;
-  derniereEtincelle = maintenant;
-
-  const etincelle = document.createElement("span");
-  etincelle.className = "etincelle";
-  etincelle.textContent = ["✦", "★", "✧", "✨"][Math.floor(Math.random() * 4)];
-  etincelle.style.left = `${e.pageX + 6}px`;
-  etincelle.style.top = `${e.pageY + 6}px`;
-  etincelle.style.color = `hsl(${Math.floor(Math.random() * 360)} 100% 50%)`;
-  etincelle.setAttribute("aria-hidden", "true");
-  etincelle.addEventListener("animationend", () => etincelle.remove());
-  document.body.appendChild(etincelle);
 });
-
-// Compteur de visiteurs (100 % authentique, garanti sur l'honneur)
-const visites = Number(lire("safedrop-visites") || 0) + 1;
-memoriser("safedrop-visites", visites);
-document.getElementById("compteur").textContent = String(1336 + visites).padStart(6, "0");
 
 /* ================= Liste des fichiers ================= */
 
@@ -276,7 +230,7 @@ document.querySelectorAll("[data-chemin]").forEach((bouton) => {
       return;
     }
     setTimeout(() => {
-      bouton.textContent = "Copier le lien";
+      bouton.textContent = "Copier le lien de partage";
       bouton.classList.remove("copie");
     }, 2000);
   });
@@ -310,3 +264,11 @@ if (params.has("envoye")) {
   document.querySelector(".ligne")?.classList.add("nouveau");
   history.replaceState(null, "", "/");
 }
+
+// Confirmation avant de supprimer tous les fichiers
+document.getElementById("form-supprimer")?.addEventListener("submit", (e) => {
+  const question = estGoofy()
+    ? "T'es sûr de vouloir TOUT effacer ??? Y'a pas de corbeille hein !!!"
+    : "Supprimer définitivement tous vos fichiers ? Leurs liens de partage ne fonctionneront plus.";
+  if (!window.confirm(question)) e.preventDefault();
+});
