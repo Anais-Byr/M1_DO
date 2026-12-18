@@ -288,6 +288,74 @@ html[data-theme="goofy"] .vide {
   padding: 1.5rem;
 }
 
+/* ---------- Compte, connexion, suppression ---------- */
+
+html[data-theme="goofy"] .compte-connecte {
+  padding: 0.2rem 0.5rem;
+  border: 2px inset #dfdfdf;
+  background: #fff;
+  color: #000080;
+  font-weight: 700;
+}
+html[data-theme="goofy"] .compte-connecte::before {
+  content: "😎";
+  width: auto;
+  height: auto;
+  background: none;
+  border-radius: 0;
+}
+
+html[data-theme="goofy"] .fenetre {
+  padding: 2.5rem 1.25rem 1.25rem;
+  position: relative;
+  border: 3px outset #dfdfdf;
+  border-radius: 0;
+  background: #c0c0c0;
+  box-shadow: 6px 6px 0 #000080;
+  color: #000;
+  transform: rotate(-1deg);
+}
+html[data-theme="goofy"] .fenetre .fenetre-titre {
+  position: absolute;
+  inset: 0 0 auto 0;
+  display: block;
+  height: 1.6rem;
+  margin: 0;
+  padding: 0 0.5rem;
+  background: linear-gradient(90deg, #000080, #1084d0);
+  color: #fff;
+  font: 700 0.8125rem/1.6rem var(--windows);
+  text-shadow: none;
+}
+html[data-theme="goofy"] .fenetre .fenetre-titre::before { content: "🔐 "; }
+html[data-theme="goofy"] .fenetre .fenetre-titre::after { content: ".exe"; }
+
+html[data-theme="goofy"] .champ { color: #000; font-weight: 700; }
+html[data-theme="goofy"] .champ small { color: #333; font-weight: 400; }
+html[data-theme="goofy"] .champ input {
+  border: 2px inset #dfdfdf;
+  border-radius: 0;
+  background: #fff;
+  color: #000;
+  font: 1rem var(--comic);
+}
+html[data-theme="goofy"] .champ input:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: 2px;
+  border-color: #dfdfdf;
+}
+html[data-theme="goofy"] .fenetre-bas { color: #000; }
+html[data-theme="goofy"] .fenetre-bas a { color: #0000ee; }
+html[data-theme="goofy"] .fenetre-bas a:visited { color: #551a8b; }
+
+html[data-theme="goofy"] .bouton-danger {
+  background: #ff0000;
+  color: #ffff00;
+  font-weight: 700;
+}
+html[data-theme="goofy"] .bouton-danger::before { content: "💣 "; }
+html[data-theme="goofy"] .bouton-danger:hover { background: #ff3333; }
+
 /* ---------- Pied de page ---------- */
 
 html[data-theme="goofy"] .pied {

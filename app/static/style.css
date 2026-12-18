@@ -86,6 +86,28 @@ body {
   text-decoration: none;
 }
 
+.tete-droite {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.tete-droite form { margin: 0; }
+
+.compte-connecte {
+  font-size: 0.875rem;
+  color: var(--brume);
+}
+.compte-connecte::before {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--menthe);
+  vertical-align: 0.1em;
+}
+
 .marque-anneau {
   width: 1.1rem;
   height: 1.1rem;
@@ -251,6 +273,85 @@ h1 {
 
 .coffre { margin-top: 2rem; }
 
+/* ---------- Connexion / inscription ---------- */
+
+.auth {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  gap: 4rem;
+  padding: 4.5rem 0 3rem;
+}
+
+.fenetre {
+  display: grid;
+  gap: 1.1rem;
+  width: 100%;
+  max-width: 24rem;
+  justify-self: center;
+  padding: 2rem;
+  border: 1px solid rgba(124, 227, 255, 0.22);
+  border-radius: 1.5rem;
+  background: rgba(22, 28, 69, 0.75);
+  box-shadow: 0 0 5rem rgba(180, 156, 255, 0.12);
+}
+
+.fenetre .fenetre-titre {
+  margin: 0 0 0.25rem;
+  font-size: 1.35rem;
+}
+
+.fenetre .message { text-align: left; }
+
+.champ {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.875rem;
+  color: var(--brume);
+}
+.champ small { font-size: 0.8125rem; }
+
+.champ input {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid rgba(232, 236, 255, 0.18);
+  border-radius: 0.75rem;
+  background: var(--abysse);
+  font: 1rem var(--texte);
+  color: var(--lune);
+}
+.champ input:focus-visible {
+  outline: 2px solid var(--glace);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+.bouton-large {
+  justify-content: center;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+}
+
+.fenetre-bas {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--brume);
+}
+.fenetre-bas a { color: var(--glace); }
+
+/* ---------- En-tête de la liste ---------- */
+
+.coffre-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.coffre-tete h2 { margin: 0; }
+.coffre-tete form { margin: 0; }
+
 h2 {
   display: flex;
   align-items: center;
@@ -352,6 +453,13 @@ h2 {
 .bouton-discret:hover { background: rgba(232, 236, 255, 0.06); border-color: rgba(232, 236, 255, 0.3); }
 .bouton-discret.copie { border-color: var(--menthe); color: var(--menthe); }
 
+.bouton-danger {
+  border-color: rgba(255, 122, 138, 0.45);
+  background: transparent;
+  color: var(--corail);
+}
+.bouton-danger:hover { background: rgba(255, 122, 138, 0.1); border-color: var(--corail); }
+
 .bouton:focus-visible,
 .marque:focus-visible {
   outline: 2px solid var(--glace);
@@ -368,6 +476,13 @@ h2 {
 /* ---------- Mobile ---------- */
 
 @media (max-width: 52rem) {
+  .auth {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    padding: 2.5rem 0 1rem;
+  }
+  .tete-droite .compte-connecte { display: none; }
+
   .depot {
     grid-template-columns: 1fr;
     gap: 2.5rem;

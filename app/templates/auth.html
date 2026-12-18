@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block titre %}{{ "Créer un compte" if mode == "inscription" else "Se connecter" }} · SafeDrop{% endblock %}
+
+{% block contenu %}
+<section class="auth">
+  <div class="depot-texte">
+    <h1>Vos fichiers,<br>rien qu'à vous.</h1>
+    <p>Chaque compte a son propre espace. Vous seul voyez vos fichiers ; les autres n'y accèdent que si vous leur donnez le lien de partage.</p>
+  </div>
+
+  <form class="fenetre" method="post"
+        action="{{ url_for('inscription') if mode == 'inscription' else url_for('connexion') }}">
+    <h2 class="fenetre-titre">{{ "Créer un compte" if mode == "inscription" else "Se connecter" }}</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for categorie, texte in messages %}
+      <p class="message {{ 'erreur' if categorie == 'erreur' }}" role="alert">{{ texte }}</p>
+      {% endfor %}
+    {% endwith %}
+
+    <label class="champ">
+      <span>Identifiant</span>
+      <input type="text" name="identifiant" required minlength="3" maxlength="30"
+             pattern="[A-Za-z0-9_.\-]{3,30}" autocomplete="username"
+             value="{{ request.form.get('identifiant', '') }}" autofocus>
+    </label>
+
+    <label class="champ">
+      <span>Mot de passe</span>
+      <input type="password" name="mot_de_passe" required
+             {% if mode == "inscription" %}minlength="8" autocomplete="new-password"{% else %}autocomplete="current-password"{% endif %}>
+      {% if mode == "inscription" %}<small>8 caractères minimum.</small>{% endif %}
+    </label>
+
+    <button class="bouton bouton-large" type="submit">
+      {{ "Créer mon compte" if mode == "inscription" else "Se connecter" }}
+    </button>
+
+    <p class="fenetre-bas">
+      {% if mode == "inscription" %}
+        Déjà un compte ? <a href="{{ url_for('connexion') }}">Se connecter</a>
+      {% else %}
+        Pas encore de compte ? <a href="{{ url_for('inscription') }}">Créer un compte</a>
+      {% endif %}
+    </p>
+  </form>
+</section>
+{% endblock %}
